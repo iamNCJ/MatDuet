@@ -1,0 +1,8 @@
+**
+!.deps/
+!.deps/diff-bpy/
+!.deps/diff-bpy/**
+!runtime/
+!runtime/**
+**/__pycache__/
+**/*.pyc

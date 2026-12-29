@@ -1,0 +1,36 @@
+Round 1 of up to 6. This is ONE bounded round in a writer/validator loop —
+do a focused chunk of work, then END YOUR TURN. Later rounds refine; do NOT try to
+perfect the shader now.
+
+{input_guidance}
+
+CRITICAL — budget discipline. Run `date +%s` now, call it T0, and re-read the clock
+before every render. HARD LIMIT: at 45 minutes this round's agent phase is cut off
+mid-thought. Whatever is in /task/output/shader.py at that instant is still rendered
+and scored, and the loop does continue — but everything you had in flight this round
+is lost, unreviewed. Never approach it: stop and end your turn by 15 min elapsed.
+Ending early with a valid shader always beats being cut off mid-edit.
+1. FIRST, immediately write a complete, renderable shader to **/task/output/shader.py**
+   (define shader_material(material), raw bpy nodes). Do this BEFORE any iterating so a
+   valid shader always exists. Include the required parameter nodes + main_params block (see the contract below) in this very first version — build the graph, wire the labeled p_* knobs, then declare their values in main_params.
+2. Render+measure it. The moment a render succeeds, `cp /task/output/shader.py
+   /task/output/shader_prev.py` — that is your known-good copy.
+3. Then do at most 2 more render+measure passes (3 total this round) to get into the
+   right ballpark; refresh shader_prev.py after every pass that renders cleanly. Round 1
+   sets the pattern family and every later round is downstream of it, so spend them here
+   rather than on polish. Run renders ONE AT A TIME — never two at once.
+4. Then STOP and end your turn. If your last edit does not render, restore
+   shader_prev.py first — never end a round on a shader that fails to render.
+
+- References (SIX images of ONE material, one per light): /task/refset/light_0.png .. light_5.png plus view_0.png .. view_5.png (oblique cameras, light overhead — the geometry check)
+- You get SIX references of the same material, one per light position, all from one fixed head-on camera — /task/refset/light_0.png .. light_5.png, with the light orbiting at azimuth 0, 65, 120, 185, 240 and 305 degrees (0 = lit from the right, 90 = from the top of the frame). Use them: what changes between them is LIGHTING, what stays put is the MATERIAL. Shading that moves with the light is relief (bump/normal); a bright spot that slides across the surface is gloss (low roughness); a bright patch that stays put under every light is albedo. Build the full material — base color, Metallic, Roughness and Bump/Normal relief. Do NOT declare a module-level LIGHT dict: the capture rig places the light and any LIGHT you write is ignored. You are graded on the MEAN LPIPS across all six. REAL GEOMETRY IS ON for this task: the rig subdivides the plane adaptively (Cycles micropolygons) and the material's displacement_method is BOTH, so a ShaderNodeDisplacement (Height/Midlevel/Scale) wired into Material Output's Displacement socket MOVES the surface — real parallax, self-shadowing and silhouette break-up, not a shading trick. The observations follow the capture rig. Inspect relief, occlusion and silhouettes across the views to estimate surface geometry. Estimate the relief scale from the images (how far shadows travel between the six lights, how edges break up in the oblique views); one texture tile spans 4 world units, so millimetre-scale surface relief is roughly Scale 0.005-0.05 and chunky relief (deep weave, coarse bark) 0.05-0.3. Use Displacement for macro relief and keep Bump for detail finer than a pixel. You also get 6 OBLIQUE references /task/refset/view_0.png .. view_5.png — the camera orbits ~34 deg off-axis, light fixed overhead. They are scored as a SECONDARY mean LPIPS, reported in the verdict but NEVER part of the accept gate: relief painted on instead of displaced matches the six frontal lights and fails the views. CAUTION — the automatic diff-opt polish that runs after every round shades a FLAT plane: it sees your Displacement chain only as a bump-style shading approximation (valid near-frontal) and it never sees the oblique views at all. It is adopted only when it improves the six frontal lights, so it can move Displacement Height/Midlevel/Scale or Bump Strength somewhere geometrically wrong and still be kept. Treat the displacement/bump scalars you inherit at the start of a round with suspicion: check the verdict's view score trend, and if it worsened on a round where you did not touch geometry, re-derive those values from the references instead of tuning further from the polished ones.
+- Tools (python /task/agentcode/tools/...):
+  render_videoneu.py /task/output/shader.py -o /task/output/render_lights/ --res 512 --samples 64 --seed 7   (renders light_0..5.png under the SAME six lights — add `--views 6` ONLY on passes where you changed relief/geometry (each view is one extra render))
+  measure.py --multilight /task/refset --render-dir /task/output/render_lights     (MEAN LPIPS over the six, lower better; reports the secondary view score too when view renders exist)
+  contract_check.py /task/output/shader.py --no-render     (a violation scores 0)
+- Acceptance (later): LPIPS <= 0.05 + clean contract. A validator re-renders
+  your shader after this round and writes /task/output/verdict.md for the next round.
+
+Shader contract: raw bpy nodes only (nodes.new("ShaderNode...") string literals, links.new, inputs[...].default_value); only bpy+math imports; no bpy.ops/context/data; procedural only (no ShaderNodeTexImage); wire ShaderNodeOutputMaterial explicitly. A violation scores 0. MAIN PARAMS — parameter nodes (REQUIRED on this task, checked mechanically by contract_check.py): expose the material's semantic controls as PARAMETER NODES a person can drag live in Blender's shader editor. For each control: (1) create a dedicated input node bound to a `p_<name>` variable — ShaderNodeValue for a scalar, ShaderNodeRGB for a color, ShaderNodeCombineXYZ for a vector, e.g. `p_rough = nodes.new("ShaderNodeValue")` (direct nodes.new only, no helper functions); (2) label it `p_rough.label = "PARAM roughness"` (label MUST start with PARAM); (3) wire it into every socket it drives: `links.new(p_rough.outputs[0], principled.inputs["Roughness"])` — one param may feed several sockets (e.g. one RGB tinting two mix inputs). (4) Declare ALL param values in ONE function `def main_params():` defined INSIDE shader_material (a closure, no arguments), and make calling it the LAST statement of shader_material. One line per socket, each exactly `p_x.outputs[0].default_value = <plain numeric literal or tuple>` (CombineXYZ: set inputs["X"]/["Y"]/["Z"]) with a trailing `# comment` naming the control — NO variables, arithmetic, loops or conditionals in main_params. Minimum 3 parameter nodes, 5-12 typical: dominant palette colors, pattern scale/size, roughness/metallic levels, bump/displacement strength — whatever a person would tweak first for THIS material. These are real graph inputs: the automatic diff-opt polish optimizes and rewrites exactly these literals, and the shipped .blend exposes them as draggable knobs. Route value tweaks through main_params, never through literals buried in the builder.
+
+End your turn once /task/output/shader.py renders and is a reasonable first attempt.

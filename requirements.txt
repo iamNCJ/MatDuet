@@ -1,0 +1,4 @@
+harbor==0.22.0
+imageio[ffmpeg]>=2.34,<3
+pillow>=10
+numpy>=1.26

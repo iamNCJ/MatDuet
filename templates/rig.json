@@ -1,0 +1,235 @@
+{
+  "reference": {
+    "width": 512,
+    "height": 512,
+    "space": "sRGB",
+    "files": [
+      "light_0.png",
+      "light_1.png",
+      "light_2.png",
+      "light_3.png",
+      "light_4.png",
+      "light_5.png",
+      "view_0.png",
+      "view_1.png",
+      "view_2.png",
+      "view_3.png",
+      "view_4.png",
+      "view_5.png"
+    ],
+    "note": "reference.png is a copy of light_0.png for contrast and tone diagnostics"
+  },
+  "rig": {
+    "base_size": 4.0,
+    "tiles": 3,
+    "camera": [
+      0.0,
+      0.0,
+      6.0
+    ],
+    "camera_type": "PERSP",
+    "fov_deg_horizontal": 37.0,
+    "light_type": "POINT",
+    "light_radius_world": 0.25,
+    "light_orbit_radius": 4.0,
+    "light_z": 6.0,
+    "light_energy_watts": 1424.89,
+    "renderer": "tools/render_videoneu.py"
+  },
+  "lights": [
+    {
+      "index": 0,
+      "frame": 0,
+      "theta_deg": 0.0,
+      "location": [
+        4.0,
+        0.0,
+        6.0
+      ],
+      "energy_scale": 1.4444444444444444,
+      "energy_watts": 2058.1744444444444,
+      "file": "light_0.png"
+    },
+    {
+      "index": 1,
+      "frame": 7,
+      "theta_deg": 64.61538461538461,
+      "location": [
+        1.714770245612217,
+        3.613801738441529,
+        6.0
+      ],
+      "energy_scale": 1.4444444444444444,
+      "energy_watts": 2058.1744444444444,
+      "file": "light_1.png"
+    },
+    {
+      "index": 2,
+      "frame": 13,
+      "theta_deg": 120.00000000000001,
+      "location": [
+        -2.000000000000001,
+        3.464101615137754,
+        6.0
+      ],
+      "energy_scale": 1.4444444444444444,
+      "energy_watts": 2058.1744444444444,
+      "file": "light_2.png"
+    },
+    {
+      "index": 3,
+      "frame": 20,
+      "theta_deg": 184.6153846153846,
+      "location": [
+        -3.98702923253684,
+        -0.32186627486690333,
+        6.0
+      ],
+      "energy_scale": 1.4444444444444444,
+      "energy_watts": 2058.1744444444444,
+      "file": "light_3.png"
+    },
+    {
+      "index": 4,
+      "frame": 26,
+      "theta_deg": 240.00000000000003,
+      "location": [
+        -1.9999999999999984,
+        -3.4641016151377553,
+        6.0
+      ],
+      "energy_scale": 1.4444444444444444,
+      "energy_watts": 2058.1744444444444,
+      "file": "light_4.png"
+    },
+    {
+      "index": 5,
+      "frame": 33,
+      "theta_deg": 304.6153846153846,
+      "location": [
+        2.2722589869246224,
+        -3.2919354635746263,
+        6.0
+      ],
+      "energy_scale": 1.4444444444444444,
+      "energy_watts": 2058.1744444444444,
+      "file": "light_5.png"
+    }
+  ],
+  "views": [
+    {
+      "index": 0,
+      "frame": 40,
+      "theta_deg": 0.0,
+      "camera": [
+        4.0,
+        -0.0,
+        6.0
+      ],
+      "fov": 30.0,
+      "location": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "energy_scale": 1.0,
+      "energy_watts": 1424.89,
+      "file": "view_0.png"
+    },
+    {
+      "index": 1,
+      "frame": 47,
+      "theta_deg": 63.0,
+      "camera": [
+        1.8159619989581872,
+        -3.564026096753471,
+        6.0
+      ],
+      "fov": 30.0,
+      "location": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "energy_scale": 1.0,
+      "energy_watts": 1424.89,
+      "file": "view_1.png"
+    },
+    {
+      "index": 2,
+      "frame": 53,
+      "theta_deg": 117.0,
+      "camera": [
+        -1.8159619989581868,
+        -3.5640260967534716,
+        6.0
+      ],
+      "fov": 30.0,
+      "location": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "energy_scale": 1.0,
+      "energy_watts": 1424.89,
+      "file": "view_2.png"
+    },
+    {
+      "index": 3,
+      "frame": 60,
+      "theta_deg": 180.0,
+      "camera": [
+        -4.0,
+        -4.898587196589413e-16,
+        6.0
+      ],
+      "fov": 30.0,
+      "location": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "energy_scale": 1.0,
+      "energy_watts": 1424.89,
+      "file": "view_3.png"
+    },
+    {
+      "index": 4,
+      "frame": 67,
+      "theta_deg": 243.0,
+      "camera": [
+        -1.8159619989581877,
+        3.564026096753471,
+        6.0
+      ],
+      "fov": 30.0,
+      "location": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "energy_scale": 1.0,
+      "energy_watts": 1424.89,
+      "file": "view_4.png"
+    },
+    {
+      "index": 5,
+      "frame": 73,
+      "theta_deg": 297.0,
+      "camera": [
+        1.8159619989581866,
+        3.564026096753472,
+        6.0
+      ],
+      "fov": 30.0,
+      "location": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "energy_scale": 1.0,
+      "energy_watts": 1424.89,
+      "file": "view_5.png"
+    }
+  ]
+}
