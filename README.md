@@ -43,11 +43,16 @@ This repository starts at the **observation video**. If you have a photo or prom
 
 The local runner uses your signed-in Codex or Claude Code CLI for both the writer and the single-turn visual critic. It runs Blender, diff-bpy, and scoring in your Python environment. For containerized experiments, see [Batch runs with Harbor](#batch-runs-with-harbor).
 
+> [!WARNING]
+> MatDuet executes Python shaders written by the agent. The local verifier runs with your user permissions and inherits your environment. The shader contract checks graph structure and is not a security sandbox. Use trusted inputs and an isolated environment without unrelated credentials or access to sensitive files. Review exported Python before running it elsewhere.
+>
+> The agent CLI may send material descriptions, images, video frames and renders to your model provider. Only use material you can share with that provider. Keep task folders, logs and API keys private.
+
 ### 🛠️ Install the dependencies
 
 Use Linux with Python 3.13, FFmpeg, and the Blender runtime libraries. On Ubuntu, install `libsm6 libxext6 libxrender1 libxi6 libxkbcommon0 libgl1 libegl1 libgomp1`. Install and sign in to your chosen agent CLI. The first run downloads VGG19 and AlexNet weights.
 
-The local and Harbor instructions install [diff-bpy at revision `2371020`](https://github.com/iamNCJ/diff-bpy/tree/2371020be2e0ffc3577101ce6086fcda218b4479) directly from GitHub. While the repositories are private, authenticate Git over HTTPS with an account that can read both repositories. If you already have a source checkout or wheel, replace the `git+https://...` argument with its local path, such as `/path/to/diff-bpy`.
+The local and Harbor instructions install [diff-bpy at revision `c1cc663`](https://github.com/iamNCJ/diff-bpy/tree/c1cc663e788b2fe650fbb986b19ca12bc6396215) directly from GitHub. If you already have a source checkout or wheel, replace the `git+https://...` argument with its local path, such as `/path/to/diff-bpy`.
 
 The following commands use the CUDA 13 build of PyTorch.
 
@@ -58,7 +63,7 @@ python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install --index-url https://download.pytorch.org/whl/cu130 torch==2.12.1 torchvision==0.27.1
 python -m pip install -r requirements-local.txt \
-    "git+https://github.com/iamNCJ/diff-bpy.git@2371020be2e0ffc3577101ce6086fcda218b4479"
+    "git+https://github.com/iamNCJ/diff-bpy.git@c1cc663e788b2fe650fbb986b19ca12bc6396215"
 python -c "import bpy; from diff_bpy.trace import trace_code; from diff_bpy.engine import execute"
 ```
 
@@ -93,7 +98,7 @@ The clip must be square and contain **81 frames** following the VideoNeuMat traj
 | 0–39 | Frontal camera, orbiting light | 0, 7, 13, 20, 26, 33 | Fit appearance and select the best shader |
 | 40–80 | Orbiting camera, fixed overhead light | 40, 47, 53, 60, 67, 73 | Check geometry and view-dependent appearance |
 
-For **video plus text**, pass the clip and `--prompt`. For **video alone**, pass just the clip and output directory. For **image-conditioned input**, also pass `--image` with the description. The writer can inspect the full clip, sampled frames, description, and original image. The critic sees the reference/render pairs together with the description and photo when supplied.
+For **video plus text**, pass the clip and `--prompt`. For **video alone**, pass just the clip and output directory. For **image-conditioned input**, also pass `--image` with the description. The local writer can inspect the full clip, sampled frames, description, and original image. The critic sees the reference/render pairs together with the description and photo when supplied.
 
 **The original image takes priority** if generated frames disagree with it. For example, if the video turns horizontal grain vertical, the writer and critic follow the horizontal grain in the photo. The numerical score still uses the six frontal video frames.
 
@@ -174,7 +179,7 @@ python3.13 -m venv work/harbor-env
 source work/harbor-env/bin/activate
 python -m pip install -r requirements.txt
 python -m pip install --no-deps --upgrade --target .deps/diff-bpy \
-    "git+https://github.com/iamNCJ/diff-bpy.git@2371020be2e0ffc3577101ce6086fcda218b4479"
+    "git+https://github.com/iamNCJ/diff-bpy.git@c1cc663e788b2fe650fbb986b19ca12bc6396215"
 docker build -t matduet:local .
 ```
 
@@ -187,7 +192,7 @@ TASK="work/batch/brushed-metal"
 python prepare_task.py "$CLIP" "$TASK" --image "$IMAGE" --prompt "$PROMPT" --critic claude
 ```
 
-For video plus text, omit `--image "$IMAGE"`. For video alone, omit both `--image "$IMAGE"` and `--prompt "$PROMPT"`.
+For video plus text, omit `--image "$IMAGE"`. For video alone, omit both `--image "$IMAGE"` and `--prompt "$PROMPT"`. In this case Harbor stages the twelve sampled frames and leaves the full clip on the host.
 
 Inspect `$TASK/environment/refset/` to check the sampled frames. When upgrading an existing checkout, rebuild `matduet:local` and prepare fresh tasks to pick up CLI and verifier changes.
 
@@ -201,6 +206,8 @@ Select the critic at task preparation time. Add `--critic-model MODEL_ID` to pin
 | --- | --- |
 | `--critic claude` (default) | `ANTHROPIC_API_KEY` |
 | `--critic codex` | `CODEX_API_KEY` |
+
+The verifier shares the task environment with the writer and has access to the critic credential. Use a dedicated, limited-scope key.
 
 Each valid round that needs revision sends all available reference/render pairs in one fresh CLI session. If the critic fails, the verdict records the error and the numerical score still stands. To replay a critique locally, set `JOB` and `TRIAL` to the directory names under `jobs/` and use the matching task.
 
