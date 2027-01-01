@@ -14,7 +14,8 @@
 
 <p align="center">
   <a href="https://matduet-agent.github.io/"><strong>Project page</strong></a> ·
-  <a href="https://openreview.net/forum?id=eLvp9bvgj8">Paper</a> ·
+  <a href="https://arxiv.org/abs/2612.49288">arXiv</a> ·
+  <a href="https://openreview.net/forum?id=eLvp9bvgj8">OpenReview</a> ·
   <a href="https://matduet-agent.github.io/#scene">Interactive scene</a> ·
   <a href="https://matduet-agent.github.io/#gallery">Material gallery</a> ·
   <a href="https://matduet-agent.github.io/#video-comparisons">Video comparisons</a> ·
@@ -277,7 +278,7 @@ MatDuet is licensed under [AGPL-3.0](LICENSE). See the [diff-bpy license](https:
 
 ## 📚 Citation
 
-If you use MatDuet in your research, please cite the [MatDuet paper](https://openreview.net/forum?id=eLvp9bvgj8) (ICLR 2027).
+If you use MatDuet in your research, please cite the [MatDuet paper](https://arxiv.org/abs/2612.49288) ([ICLR 2027](https://openreview.net/forum?id=eLvp9bvgj8)).
 
 ```bibtex
 @inproceedings{zeng2027matduet,
@@ -285,6 +286,8 @@ If you use MatDuet in your research, please cite the [MatDuet paper](https://ope
   author    = {Zeng, Chong and Yang, Xuanda and Zhang, Lvmin and Ha{\v{s}}an, Milo{\v{s}} and Agrawala, Maneesh},
   booktitle = {International Conference on Learning Representations},
   year      = {2027},
+  eprint    = {2612.49288},
+  archivePrefix = {arXiv},
   url       = {https://openreview.net/forum?id=eLvp9bvgj8}
 }
 ```
